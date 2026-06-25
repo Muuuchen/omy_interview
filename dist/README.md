@@ -25,7 +25,7 @@ npm run build
 npm run start
 ```
 
-`dist/` 是可部署到 GitHub Pages、Nginx 或任意静态托管服务的静态产物。
+`dist/` 是静态页面产物，可用于浏览题单和题解。C++ 运行检测依赖本项目的 Node 服务 `/api/run-cpp` 和本机 `g++`，因此纯 GitHub Pages 只能展示页面，不能执行代码检测；需要部署到支持 Node + g++ 的环境才能完整运行。
 
 ## 内容说明
 
