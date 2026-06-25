@@ -106,10 +106,10 @@ function compare(actual, expected, mode) {
 
 function runHarness(fn, harness, args) {
   if (harness === "linkedList") {
-    return listToArray(fn(arrayToList(args[0])));
+    return listToArray(fn(arrayToList(args[0]), ...args.slice(1)));
   }
   if (harness === "tree") {
-    return fn(buildTree(args[0]));
+    return fn(buildTree(args[0]), ...args.slice(1));
   }
   return fn(...args);
 }

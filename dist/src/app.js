@@ -33,7 +33,15 @@ function binarySearch(nums, target) {
         "双指针移动必须能证明不会错过最优解。"
       ]
     },
-    problems: ["binary-search", "min-subarray-len", "container-water", "three-sum"]
+    problems: [
+      "binary-search",
+      "search-range",
+      "sorted-squares",
+      "move-zeroes",
+      "min-subarray-len",
+      "container-water",
+      "three-sum"
+    ]
   },
   {
     id: "hash",
@@ -61,7 +69,7 @@ for (let i = 0; i < nums.length; i += 1) {
         "频次数组只适合字符集或数值范围明确的题。"
       ]
     },
-    problems: ["two-sum", "group-anagrams"]
+    problems: ["two-sum", "valid-anagram", "intersection", "four-sum-count", "group-anagrams"]
   },
   {
     id: "string",
@@ -90,7 +98,7 @@ for (let right = 0; right < s.length; right += 1) {
         "不要把子串复制放进循环导致隐藏的 O(n^2)。"
       ]
     },
-    problems: ["longest-substring", "reverse-words"]
+    problems: ["longest-substring", "valid-palindrome", "str-str", "reverse-words"]
   },
   {
     id: "stack",
@@ -120,7 +128,7 @@ for (let i = 0; i < nums.length; i += 1) {
         "括号匹配结束后栈必须为空。"
       ]
     },
-    problems: ["valid-parentheses", "sliding-window-max", "daily-temperatures"]
+    problems: ["valid-parentheses", "eval-rpn", "sliding-window-max", "daily-temperatures"]
   },
   {
     id: "list",
@@ -151,7 +159,7 @@ return prev;`,
         "环形链表不要用值判断，要用节点引用判断。"
       ]
     },
-    problems: ["reverse-list"]
+    problems: ["reverse-list", "remove-nth-from-end", "swap-pairs"]
   },
   {
     id: "tree",
@@ -179,7 +187,7 @@ return prev;`,
         "递归全局变量在多次调用前要重新初始化。"
       ]
     },
-    problems: ["max-depth", "level-order"]
+    problems: ["max-depth", "level-order", "is-symmetric", "path-sum"]
   },
   {
     id: "backtracking",
@@ -209,7 +217,7 @@ return prev;`,
         "同层去重要先排序，再跳过相邻重复。"
       ]
     },
-    problems: ["permute", "subsets"]
+    problems: ["permute", "subsets", "combination-sum", "generate-parentheses"]
   },
   {
     id: "greedy",
@@ -237,7 +245,7 @@ return false;`,
         "能局部最优不代表一定贪心，必须能说明不可逆。"
       ]
     },
-    problems: ["can-jump", "merge-intervals"]
+    problems: ["can-jump", "max-profit-ii", "merge-intervals", "erase-overlap-intervals"]
   },
   {
     id: "dp",
@@ -266,7 +274,7 @@ for (const coin of coins) {
         "最长递增子序列的 O(n log n) tails 数组不是实际序列，只是长度证据。"
       ]
     },
-    problems: ["climb-stairs", "coin-change", "length-of-lis"]
+    problems: ["climb-stairs", "rob", "unique-paths", "coin-change", "word-break", "length-of-lis"]
   },
   {
     id: "graph",
@@ -299,7 +307,7 @@ while (queue.length) {
         "queue.shift 在超大数据下慢，可用 head 指针。"
       ]
     },
-    problems: ["num-islands", "course-schedule"]
+    problems: ["num-islands", "flood-fill", "oranges-rotting", "course-schedule"]
   },
   {
     id: "heap",
@@ -333,9 +341,254 @@ while (queue.length) {
         "堆的比较方向和题意相反时很容易写错。"
       ]
     },
-    problems: ["kth-largest"]
+    problems: ["kth-largest", "top-k-frequent"]
   }
 ];
+
+const chapterDeepDives = {
+  array: {
+    diagnosis: [
+      "先问数组是否有序。有序通常意味着可以减少搜索空间：二分、左右指针、二分答案都是从单调性里来的。",
+      "再问答案是否必须连续。连续子数组、最短长度、最长长度、固定长度统计，优先用窗口维护一个局部状态。",
+      "最后问是否要求原地。原地删除、移动、平方排序这类题重点不是数据结构，而是读写指针的含义。"
+    ],
+    derivation: [
+      "二分的推导核心是循环不变量：left/right 始终圈住可能答案。每次排除一半时，必须能说明被排除区间不可能包含答案。",
+      "滑动窗口成立的前提是窗口扩张和收缩能单调推进。正数和、字符频次、唯一性约束都可以让左右指针只走一次。",
+      "双指针的本质是保留仍可能成为答案的组合。两数和、盛水容器、三数之和都需要说明移动哪一侧不会丢解。"
+    ],
+    variants: [
+      "二分查找：找等于、找左边界、找右边界、找第一个满足条件的位置。",
+      "窗口题：固定窗口、可变窗口、计数窗口、最小覆盖窗口。",
+      "原地题：快慢指针删除、双端写入、有序数组从后向前合并。"
+    ],
+    review: [
+      "我使用的是闭区间还是半开区间？循环条件和边界更新是否匹配？",
+      "窗口何时合法？是在合法时收缩，还是非法时收缩？",
+      "指针移动后，是否仍能覆盖所有可能答案？"
+    ]
+  },
+  hash: {
+    diagnosis: [
+      "哈希题先把问题翻译成查询：查是否存在、查出现次数、查第一次位置、查归一化后的分组。",
+      "如果暴力解里有一层循环只是在找某个值，通常可以把那一层换成 Map 或 Set。",
+      "字符串分组类题不要直接用对象或数组当 key，要转成排序签名、频次签名或稳定编码。"
+    ],
+    derivation: [
+      "两数之和的 Map 存的是已经见过的值，因为当前元素只需要问补数是否出现过。",
+      "四数相加把四层循环拆成两组，两两和的频次让 O(n^4) 降到 O(n^2)。",
+      "字母异位词的本质是把顺序不同但组成相同的字符串映射到同一个签名。"
+    ],
+    variants: [
+      "Set 适合只关心存在性；Map 适合需要下标、频次、分组列表。",
+      "计数数组适合字符集固定的题，比如只含小写字母。",
+      "前缀和 + 哈希适合子数组和、连续区间计数。"
+    ],
+    review: [
+      "同一个元素会不会被重复使用？需要先查后放还是先放后查？",
+      "重复元素是否应该覆盖旧下标，还是累计频次？",
+      "key 是否能唯一表达状态，是否会发生编码冲突？"
+    ]
+  },
+  string: {
+    diagnosis: [
+      "先确定处理单位：字符、单词、模式串、还是左右对称的位置。",
+      "字符窗口题本质仍是数组窗口，只是状态从 sum 变成字符频次或最后出现位置。",
+      "匹配题要警惕反复截取字符串，面试中更希望看到线性扫描或 KMP 思路。"
+    ],
+    derivation: [
+      "无重复子串用 lastSeen 是因为重复字符会直接决定左边界的最小安全位置。",
+      "回文判断用左右指针，因为两端字符必须同时满足相等，非字母数字字符可以跳过。",
+      "KMP 的 next 数组记录模式串前缀和后缀的最长匹配，失配时不用回退主串。"
+    ],
+    variants: [
+      "双指针：回文、反转、压缩、左右跳过无效字符。",
+      "滑窗：无重复、字符替换、异位词查找、最小覆盖。",
+      "模式匹配：暴力匹配、KMP、Rolling Hash。"
+    ],
+    review: [
+      "是否正确处理空串、大小写和非字母数字字符？",
+      "left 更新时有没有倒退？",
+      "循环里是否制造了大量 substring 或 split 的额外成本？"
+    ]
+  },
+  stack: {
+    diagnosis: [
+      "看到最近匹配关系，先想到栈；看到区间内最大/最小候选，考虑单调队列；看到下一个更大/更小，考虑单调栈。",
+      "栈里存值还是下标取决于答案是否需要位置、距离或回填。",
+      "表达式题可以把每个 token 看成一次状态变化：数字入栈，运算符弹出两个操作数。"
+    ],
+    derivation: [
+      "括号匹配要求最后打开的括号最先关闭，这是后进先出结构的直接应用。",
+      "单调栈每弹出一个元素，就代表当前元素已经成为它右侧第一个破坏单调性的答案。",
+      "单调队列删除队尾较差候选，是因为它们更早进入、值又更小，未来永远不会成为窗口最大值。"
+    ],
+    variants: [
+      "普通栈：括号、表达式、路径简化。",
+      "单调栈：每日温度、柱状图、下一个更大元素。",
+      "单调队列：滑动窗口最大值、带限制的动态规划优化。"
+    ],
+    review: [
+      "弹栈条件用大于还是大于等于？重复值是否有影响？",
+      "窗口队头过期判断是否在读取答案之前？",
+      "运算顺序对减法和除法是否正确？"
+    ]
+  },
+  list: {
+    diagnosis: [
+      "链表题不要先想复杂数据结构，先画三到四个节点，标出 prev/curr/next。",
+      "只要头节点可能变化，就使用 dummy；只要涉及倒数第 k 个，就考虑快慢指针间隔。",
+      "区间反转和两两交换都属于局部重连，关键是先保存下一段入口。"
+    ],
+    derivation: [
+      "反转链表每一步都是把 curr 从未处理区摘下来，接到已反转前缀 prev 前面。",
+      "删除倒数第 n 个节点时，fast 先走 n 步，slow 停在待删节点前一个位置。",
+      "两两交换必须用 prev 指向每一组前驱，否则换完第一组后无法连接下一组。"
+    ],
+    variants: [
+      "单链表重连：反转、交换、合并。",
+      "快慢指针：中点、倒数第 k、环入口。",
+      "dummy 技巧：删除、插入、分区、合并。"
+    ],
+    review: [
+      "修改 next 前是否保存了后续节点？",
+      "返回的是 dummy.next、新头 prev，还是原 head？",
+      "循环条件是否保证每组节点数量足够？"
+    ]
+  },
+  tree: {
+    diagnosis: [
+      "树题先决定遍历方式：需要逐层信息用 BFS，需要子树返回值用 DFS。",
+      "DFS 再分自顶向下和自底向上：路径和是传累计值，高度/平衡是收左右子树返回值。",
+      "对称、相同、翻转这类题通常不是单节点递归，而是成对节点递归。"
+    ],
+    derivation: [
+      "最大深度的返回值就是当前子树高度，所以空节点为 0，当前节点为 max(left, right) + 1。",
+      "层序遍历固定当前队列长度，才能保证一轮只处理同一层。",
+      "路径总和把剩余目标往下传，到叶子时判断剩余值是否正好被当前节点抵消。"
+    ],
+    variants: [
+      "前序：构造、复制、序列化、自顶向下传状态。",
+      "后序：高度、直径、平衡、最近公共祖先。",
+      "层序：每层列表、右视图、最小深度。"
+    ],
+    review: [
+      "空节点返回值是否符合父节点的转移？",
+      "是否必须到叶子节点才判断答案？",
+      "全局变量在多次运行时有没有被重置？"
+    ]
+  },
+  backtracking: {
+    diagnosis: [
+      "回溯题先画搜索树：每一层代表第几个位置、从哪个下标开始，还是某个剩余目标。",
+      "组合和子集用 start 防止重复选前面的数；排列用 used，因为每层都能从所有数里选。",
+      "题目允许重复使用元素时，递归传 i；不允许重复使用时，递归传 i + 1。"
+    ],
+    derivation: [
+      "子集题每个节点都是一个答案，因为任意前缀选择都构成合法集合。",
+      "全排列只有 path 长度等于 n 时才是答案，因为必须填满所有位置。",
+      "组合总和用剩余 target 控制搜索深度，排序后可以在 sum 超过时提前 break。"
+    ],
+    variants: [
+      "子集树：子集、递增子序列。",
+      "组合树：组合总和、电话号码字母组合。",
+      "排列树：全排列、N 皇后、括号生成。"
+    ],
+    review: [
+      "答案收集时是否复制 path？",
+      "去重发生在同层还是同一条树枝？",
+      "剪枝条件是否只排除不可能分支，而不是排除潜在答案？"
+    ]
+  },
+  greedy: {
+    diagnosis: [
+      "贪心题先找能单向推进的边界，比如最远覆盖、当前最小结束时间、累计正收益。",
+      "区间题基本都要排序，但排序字段决定问题模型：按左端点合并，按右端点选择最多不重叠区间。",
+      "如果局部选择影响未来且无法证明，先不要贪心，退回 DP 或搜索。"
+    ],
+    derivation: [
+      "跳跃游戏维护最远覆盖，只要当前位置在覆盖内，就能用它扩张未来可达范围。",
+      "股票 II 可以拆成每天的正收益，所有上升段相加等价于买在谷底卖在峰顶。",
+      "删除重叠区间选择右端点更小的区间，是为了给后续区间留下最大空间。"
+    ],
+    variants: [
+      "覆盖类：跳跃游戏、加油站。",
+      "区间类：合并区间、无重叠区间、最少箭数。",
+      "收益类：股票、分发糖果、摆动序列。"
+    ],
+    review: [
+      "局部最优能否用交换论证说明？",
+      "排序字段是否服务于后续选择？",
+      "边界相等时是重叠还是不重叠？"
+    ]
+  },
+  dp: {
+    diagnosis: [
+      "DP 题通常问最值、方案数、是否可达，且当前答案依赖更小规模的同类问题。",
+      "写不出转移时，不要先写代码，先重定义 dp[i] 或 dp[i][j]，直到它能自然承接上一状态。",
+      "一维滚动优化只在你清楚遍历方向时使用；否则先写二维或完整数组。"
+    ],
+    derivation: [
+      "爬楼梯是 dp[i] = dp[i - 1] + dp[i - 2]，因为最后一步只有 1 阶或 2 阶。",
+      "打家劫舍是选或不选当前房子：dp[i] = max(dp[i - 1], dp[i - 2] + nums[i])。",
+      "单词拆分把字符串前缀当状态，只要存在一个切分点 j 让 dp[j] 为真且 s[j:i] 在字典中，dp[i] 就为真。"
+    ],
+    variants: [
+      "线性 DP：爬楼梯、打家劫舍、最大子数组。",
+      "背包 DP：零钱兑换、目标和、分割等和子集。",
+      "区间/二维 DP：路径数、编辑距离、最长公共子序列。"
+    ],
+    review: [
+      "dp 状态是否覆盖了题目所有限制？",
+      "初始化是否覆盖空状态和最小输入？",
+      "遍历顺序是否保证依赖项已经计算？"
+    ]
+  },
+  graph: {
+    diagnosis: [
+      "图题先建模：节点是什么，边是什么，是否有方向，是否有权重。",
+      "网格题是隐式图，四方向或八方向就是邻接边；课程表是有向图，先修关系决定边方向。",
+      "最短步数、扩散时间、多源扩散优先 BFS；连通块统计 DFS/BFS 都可以。"
+    ],
+    derivation: [
+      "岛屿数量每发现一个未访问陆地，就启动一次遍历并吞掉整个连通块。",
+      "腐烂橘子是多源 BFS：所有腐烂橘子同时作为第 0 分钟入队，每扩散一层时间加一。",
+      "课程表通过拓扑排序消除入度为 0 的节点，若最后仍有节点未学，说明存在环。"
+    ],
+    variants: [
+      "网格 DFS：岛屿数量、最大岛屿面积、被围绕区域。",
+      "多源 BFS：腐烂橘子、地图最高点、墙与门。",
+      "拓扑排序：课程表、项目依赖、字典序。"
+    ],
+    review: [
+      "visited 是入队时标记，还是出队时标记？重复入队会不会爆炸？",
+      "边方向是否和入度统计一致？",
+      "BFS 的层数是否对应题目中的时间或步数？"
+    ]
+  },
+  heap: {
+    diagnosis: [
+      "Top K 题先问数据是静态一次性处理，还是动态流式进入。静态可快速选择，动态更适合堆。",
+      "求第 K 大时，不必完整排序；求前 K 个集合时，维护大小为 K 的小根堆通常更稳。",
+      "JavaScript 没内置堆，面试要么手写堆，要么解释快速选择的平均复杂度。"
+    ],
+    derivation: [
+      "快速选择每轮 partition 后，pivot 左边都不大于它，右边都不小于它，因此只需进入目标下标所在半区。",
+      "前 K 高频可以先计数，再按频次排序或用堆。这里题库实现用排序，重点让你先掌握频次建模。",
+      "堆的比较器必须完全表达优先级，否则频次相同的元素会出现不稳定行为。"
+    ],
+    variants: [
+      "快速选择：数组第 K 大、最接近原点的 K 个点。",
+      "小根堆：数据流第 K 大、前 K 高频。",
+      "双堆：数据流中位数。"
+    ],
+    review: [
+      "第 K 大换算成升序下标是否正确？",
+      "partition 后是否只缩小一侧，而不是继续排序两侧？",
+      "返回顺序是否被题目要求固定？"
+    ]
+  }
+};
 
 const problems = [
   {
@@ -1376,6 +1629,964 @@ const problems = [
       { args: [[3, 2, 1, 5, 6, 4], 2], expected: 5 },
       { args: [[3, 2, 3, 1, 2, 4, 5, 5, 6], 4], expected: 4 }
     ]
+  },
+  {
+    id: "search-range",
+    number: 34,
+    title: "在排序数组中查找元素的第一个和最后一个位置",
+    difficulty: "medium",
+    chapter: "array",
+    slug: "find-first-and-last-position-of-element-in-sorted-array",
+    fnName: "searchRange",
+    signature: "function searchRange(nums, target)",
+    tags: ["数组", "二分", "边界"],
+    prompt: "给定升序数组 nums 和目标值 target，返回 target 的起始和结束位置；不存在返回 [-1, -1]。",
+    concepts: ["lowerBound", "左边界", "右边界"],
+    approach: [
+      "用 lowerBound 找到第一个大于等于 target 的位置 left。",
+      "再用 lowerBound 找到第一个大于等于 target + 1 的位置，右边界是该位置减一。",
+      "如果 left 越界或 nums[left] 不是 target，说明目标不存在。"
+    ],
+    complexity: "时间 O(log n)，空间 O(1)。",
+    starterCode: `function searchRange(nums, target) {
+  // 在这里实现
+}`,
+    solutionCode: `function searchRange(nums, target) {
+  function lowerBound(x) {
+    let left = 0;
+    let right = nums.length;
+    while (left < right) {
+      const mid = left + Math.floor((right - left) / 2);
+      if (nums[mid] < x) left = mid + 1;
+      else right = mid;
+    }
+    return left;
+  }
+
+  const left = lowerBound(target);
+  if (left === nums.length || nums[left] !== target) return [-1, -1];
+  return [left, lowerBound(target + 1) - 1];
+}`,
+    tests: [
+      { args: [[5, 7, 7, 8, 8, 10], 8], expected: [3, 4] },
+      { args: [[5, 7, 7, 8, 8, 10], 6], expected: [-1, -1] },
+      { args: [[], 0], expected: [-1, -1] }
+    ]
+  },
+  {
+    id: "sorted-squares",
+    number: 977,
+    title: "有序数组的平方",
+    difficulty: "easy",
+    chapter: "array",
+    slug: "squares-of-a-sorted-array",
+    fnName: "sortedSquares",
+    signature: "function sortedSquares(nums)",
+    tags: ["数组", "双指针"],
+    prompt: "给定非递减数组 nums，返回每个数平方后仍按非递减排序的数组。",
+    concepts: ["负数平方", "双端比较", "从后写入"],
+    approach: [
+      "平方后的最大值只可能来自最左或最右。",
+      "用左右指针比较绝对值，把较大的平方写到结果数组末尾。",
+      "写入位置从后向前移动，直到左右指针相遇。"
+    ],
+    complexity: "时间 O(n)，空间 O(n)。",
+    starterCode: `function sortedSquares(nums) {
+  // 在这里实现
+}`,
+    solutionCode: `function sortedSquares(nums) {
+  const ans = Array(nums.length);
+  let left = 0;
+  let right = nums.length - 1;
+
+  for (let pos = nums.length - 1; pos >= 0; pos -= 1) {
+    if (Math.abs(nums[left]) > Math.abs(nums[right])) {
+      ans[pos] = nums[left] * nums[left];
+      left += 1;
+    } else {
+      ans[pos] = nums[right] * nums[right];
+      right -= 1;
+    }
+  }
+
+  return ans;
+}`,
+    tests: [
+      { args: [[-4, -1, 0, 3, 10]], expected: [0, 1, 9, 16, 100] },
+      { args: [[-7, -3, 2, 3, 11]], expected: [4, 9, 9, 49, 121] }
+    ]
+  },
+  {
+    id: "move-zeroes",
+    number: 283,
+    title: "移动零",
+    difficulty: "easy",
+    chapter: "array",
+    slug: "move-zeroes",
+    fnName: "moveZeroes",
+    signature: "function moveZeroes(nums)",
+    tags: ["数组", "原地", "快慢指针"],
+    prompt: "将所有 0 移动到数组末尾，同时保持非零元素相对顺序。为了本地检测，请返回修改后的 nums。",
+    concepts: ["读写指针", "稳定移动", "原地覆盖"],
+    approach: [
+      "write 指向下一个非零元素应该写入的位置。",
+      "先遍历数组，把所有非零元素按原顺序写到前面。",
+      "再把 write 之后的位置全部填 0。"
+    ],
+    complexity: "时间 O(n)，空间 O(1)。",
+    starterCode: `function moveZeroes(nums) {
+  // 修改 nums 后返回它
+}`,
+    solutionCode: `function moveZeroes(nums) {
+  let write = 0;
+  for (const num of nums) {
+    if (num !== 0) {
+      nums[write] = num;
+      write += 1;
+    }
+  }
+  while (write < nums.length) {
+    nums[write] = 0;
+    write += 1;
+  }
+  return nums;
+}`,
+    tests: [
+      { args: [[0, 1, 0, 3, 12]], expected: [1, 3, 12, 0, 0] },
+      { args: [[0]], expected: [0] },
+      { args: [[1, 0, 1]], expected: [1, 1, 0] }
+    ]
+  },
+  {
+    id: "valid-anagram",
+    number: 242,
+    title: "有效的字母异位词",
+    difficulty: "easy",
+    chapter: "hash",
+    slug: "valid-anagram",
+    fnName: "isAnagram",
+    signature: "function isAnagram(s, t)",
+    tags: ["哈希表", "字符串", "计数"],
+    prompt: "判断字符串 t 是否是 s 的字母异位词。",
+    concepts: ["字符频次", "长度剪枝", "计数抵消"],
+    approach: [
+      "长度不同直接返回 false。",
+      "统计 s 中每个字符出现次数。",
+      "遍历 t 时扣减频次，若某个字符频次不足则不是异位词。"
+    ],
+    complexity: "时间 O(n)，空间 O(字符集大小)。",
+    starterCode: `function isAnagram(s, t) {
+  // 在这里实现
+}`,
+    solutionCode: `function isAnagram(s, t) {
+  if (s.length !== t.length) return false;
+  const count = new Map();
+  for (const ch of s) count.set(ch, (count.get(ch) || 0) + 1);
+  for (const ch of t) {
+    const next = (count.get(ch) || 0) - 1;
+    if (next < 0) return false;
+    count.set(ch, next);
+  }
+  return true;
+}`,
+    tests: [
+      { args: ["anagram", "nagaram"], expected: true },
+      { args: ["rat", "car"], expected: false },
+      { args: ["aacc", "ccac"], expected: false }
+    ]
+  },
+  {
+    id: "intersection",
+    number: 349,
+    title: "两个数组的交集",
+    difficulty: "easy",
+    chapter: "hash",
+    slug: "intersection-of-two-arrays",
+    fnName: "intersection",
+    signature: "function intersection(nums1, nums2)",
+    tags: ["哈希表", "Set", "去重"],
+    prompt: "返回两个数组的交集。结果中的每个元素必须唯一，顺序不限。",
+    concepts: ["Set 去重", "存在性查询", "结果唯一"],
+    approach: [
+      "把 nums1 放入 Set，提供 O(1) 均摊存在性查询。",
+      "遍历 nums2，若元素存在于 Set 中就加入答案 Set。",
+      "最后把答案 Set 转成数组返回。"
+    ],
+    complexity: "时间 O(n + m)，空间 O(n + m)。",
+    comparator: "arrayAsSet",
+    starterCode: `function intersection(nums1, nums2) {
+  // 在这里实现
+}`,
+    solutionCode: `function intersection(nums1, nums2) {
+  const set1 = new Set(nums1);
+  const ans = new Set();
+  for (const num of nums2) {
+    if (set1.has(num)) ans.add(num);
+  }
+  return [...ans];
+}`,
+    tests: [
+      { args: [[1, 2, 2, 1], [2, 2]], expected: [2] },
+      { args: [[4, 9, 5], [9, 4, 9, 8, 4]], expected: [9, 4] }
+    ]
+  },
+  {
+    id: "four-sum-count",
+    number: 454,
+    title: "四数相加 II",
+    difficulty: "medium",
+    chapter: "hash",
+    slug: "4sum-ii",
+    fnName: "fourSumCount",
+    signature: "function fourSumCount(nums1, nums2, nums3, nums4)",
+    tags: ["哈希表", "计数", "分组"],
+    prompt: "给定四个整数数组，计算有多少个四元组满足 nums1[i] + nums2[j] + nums3[k] + nums4[l] = 0。",
+    concepts: ["两两分组", "频次 Map", "降维"],
+    approach: [
+      "枚举 nums1 和 nums2 的两数和，用 Map 记录每个和出现次数。",
+      "枚举 nums3 和 nums4 的两数和 sum，查找 -sum 在 Map 中的频次。",
+      "把所有匹配频次累加得到答案。"
+    ],
+    complexity: "时间 O(n^2)，空间 O(n^2)。",
+    starterCode: `function fourSumCount(nums1, nums2, nums3, nums4) {
+  // 在这里实现
+}`,
+    solutionCode: `function fourSumCount(nums1, nums2, nums3, nums4) {
+  const count = new Map();
+  for (const a of nums1) {
+    for (const b of nums2) {
+      const sum = a + b;
+      count.set(sum, (count.get(sum) || 0) + 1);
+    }
+  }
+
+  let ans = 0;
+  for (const c of nums3) {
+    for (const d of nums4) {
+      ans += count.get(-(c + d)) || 0;
+    }
+  }
+  return ans;
+}`,
+    tests: [
+      { args: [[1, 2], [-2, -1], [-1, 2], [0, 2]], expected: 2 },
+      { args: [[0], [0], [0], [0]], expected: 1 }
+    ]
+  },
+  {
+    id: "valid-palindrome",
+    number: 125,
+    title: "验证回文串",
+    difficulty: "easy",
+    chapter: "string",
+    slug: "valid-palindrome",
+    fnName: "isPalindrome",
+    signature: "function isPalindrome(s)",
+    tags: ["字符串", "双指针"],
+    prompt: "只考虑字母和数字，忽略大小写，判断字符串是否为回文串。",
+    concepts: ["跳过无效字符", "左右指针", "大小写归一化"],
+    approach: [
+      "左右指针从两端向中间移动。",
+      "遇到非字母数字字符就跳过。",
+      "比较归一化后的字符，任何不等都返回 false。"
+    ],
+    complexity: "时间 O(n)，空间 O(1)。",
+    starterCode: `function isPalindrome(s) {
+  // 在这里实现
+}`,
+    solutionCode: `function isPalindrome(s) {
+  let left = 0;
+  let right = s.length - 1;
+  const valid = (ch) => /[a-z0-9]/i.test(ch);
+
+  while (left < right) {
+    while (left < right && !valid(s[left])) left += 1;
+    while (left < right && !valid(s[right])) right -= 1;
+    if (s[left].toLowerCase() !== s[right].toLowerCase()) return false;
+    left += 1;
+    right -= 1;
+  }
+
+  return true;
+}`,
+    tests: [
+      { args: ["A man, a plan, a canal: Panama"], expected: true },
+      { args: ["race a car"], expected: false },
+      { args: [" "], expected: true }
+    ]
+  },
+  {
+    id: "str-str",
+    number: 28,
+    title: "找出字符串中第一个匹配项的下标",
+    difficulty: "easy",
+    chapter: "string",
+    slug: "find-the-index-of-the-first-occurrence-in-a-string",
+    fnName: "strStr",
+    signature: "function strStr(haystack, needle)",
+    tags: ["字符串", "KMP"],
+    prompt: "返回 needle 在 haystack 中第一次出现的下标；不存在返回 -1。",
+    concepts: ["模式匹配", "next 数组", "失配跳转"],
+    approach: [
+      "先为 needle 构造 lps 数组，lps[i] 表示 needle[0..i] 的最长相等前后缀长度。",
+      "扫描 haystack，匹配时两个指针同时前进。",
+      "失配时根据 lps 回退模式串指针，不回退主串指针。"
+    ],
+    complexity: "时间 O(n + m)，空间 O(m)。",
+    starterCode: `function strStr(haystack, needle) {
+  // 在这里实现
+}`,
+    solutionCode: `function strStr(haystack, needle) {
+  if (needle === "") return 0;
+  const lps = Array(needle.length).fill(0);
+  for (let i = 1, len = 0; i < needle.length;) {
+    if (needle[i] === needle[len]) {
+      len += 1;
+      lps[i] = len;
+      i += 1;
+    } else if (len > 0) {
+      len = lps[len - 1];
+    } else {
+      i += 1;
+    }
+  }
+
+  for (let i = 0, j = 0; i < haystack.length;) {
+    if (haystack[i] === needle[j]) {
+      i += 1;
+      j += 1;
+      if (j === needle.length) return i - j;
+    } else if (j > 0) {
+      j = lps[j - 1];
+    } else {
+      i += 1;
+    }
+  }
+  return -1;
+}`,
+    tests: [
+      { args: ["sadbutsad", "sad"], expected: 0 },
+      { args: ["leetcode", "leeto"], expected: -1 },
+      { args: ["aabaaabaaac", "aabaaac"], expected: 4 }
+    ]
+  },
+  {
+    id: "eval-rpn",
+    number: 150,
+    title: "逆波兰表达式求值",
+    difficulty: "medium",
+    chapter: "stack",
+    slug: "evaluate-reverse-polish-notation",
+    fnName: "evalRPN",
+    signature: "function evalRPN(tokens)",
+    tags: ["栈", "表达式"],
+    prompt: "根据逆波兰表示法求表达式的值。除法只保留整数部分。",
+    concepts: ["操作数栈", "运算顺序", "截断除法"],
+    approach: [
+      "数字 token 入栈。",
+      "遇到运算符时弹出右操作数 b 和左操作数 a，计算 a op b。",
+      "计算结果重新入栈，最后栈顶就是答案。"
+    ],
+    complexity: "时间 O(n)，空间 O(n)。",
+    starterCode: `function evalRPN(tokens) {
+  // 在这里实现
+}`,
+    solutionCode: `function evalRPN(tokens) {
+  const stack = [];
+  for (const token of tokens) {
+    if (!["+", "-", "*", "/"].includes(token)) {
+      stack.push(Number(token));
+      continue;
+    }
+    const b = stack.pop();
+    const a = stack.pop();
+    if (token === "+") stack.push(a + b);
+    if (token === "-") stack.push(a - b);
+    if (token === "*") stack.push(a * b);
+    if (token === "/") stack.push(Math.trunc(a / b));
+  }
+  return stack.pop();
+}`,
+    tests: [
+      { args: [["2", "1", "+", "3", "*"]], expected: 9 },
+      { args: [["4", "13", "5", "/", "+"]], expected: 6 },
+      { args: [["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]], expected: 22 }
+    ]
+  },
+  {
+    id: "remove-nth-from-end",
+    number: 19,
+    title: "删除链表的倒数第 N 个结点",
+    difficulty: "medium",
+    chapter: "list",
+    slug: "remove-nth-node-from-end-of-list",
+    fnName: "removeNthFromEnd",
+    signature: "function removeNthFromEnd(head, n)",
+    tags: ["链表", "双指针", "虚拟头"],
+    prompt: "删除链表的倒数第 n 个节点，并返回链表头。测试区用数组表示链表。",
+    concepts: ["dummy", "快慢指针", "间隔 n"],
+    approach: [
+      "创建 dummy 指向 head，方便删除头节点。",
+      "fast 先走 n 步，然后 fast 和 slow 同步前进，直到 fast 到达尾部。",
+      "此时 slow.next 是待删节点，跳过它并返回 dummy.next。"
+    ],
+    complexity: "时间 O(n)，空间 O(1)。",
+    harness: "linkedList",
+    starterCode: `function removeNthFromEnd(head, n) {
+  // 可直接使用 ListNode
+}`,
+    solutionCode: `function removeNthFromEnd(head, n) {
+  const dummy = new ListNode(0, head);
+  let fast = dummy;
+  let slow = dummy;
+
+  for (let i = 0; i < n; i += 1) fast = fast.next;
+  while (fast.next) {
+    fast = fast.next;
+    slow = slow.next;
+  }
+  slow.next = slow.next.next;
+  return dummy.next;
+}`,
+    tests: [
+      { args: [[1, 2, 3, 4, 5], 2], expected: [1, 2, 3, 5] },
+      { args: [[1], 1], expected: [] },
+      { args: [[1, 2], 1], expected: [1] }
+    ]
+  },
+  {
+    id: "swap-pairs",
+    number: 24,
+    title: "两两交换链表中的节点",
+    difficulty: "medium",
+    chapter: "list",
+    slug: "swap-nodes-in-pairs",
+    fnName: "swapPairs",
+    signature: "function swapPairs(head)",
+    tags: ["链表", "指针重连"],
+    prompt: "两两交换链表中相邻的节点，并返回交换后的链表。不能只交换节点值。",
+    concepts: ["dummy", "局部反转", "保存下一组"],
+    approach: [
+      "dummy 指向头节点，prev 指向当前待交换组的前驱。",
+      "每次取 a = prev.next 和 b = a.next，把 b 放到 a 前面。",
+      "交换完成后 prev 移到 a，继续处理下一组。"
+    ],
+    complexity: "时间 O(n)，空间 O(1)。",
+    harness: "linkedList",
+    starterCode: `function swapPairs(head) {
+  // 可直接使用 ListNode
+}`,
+    solutionCode: `function swapPairs(head) {
+  const dummy = new ListNode(0, head);
+  let prev = dummy;
+
+  while (prev.next && prev.next.next) {
+    const a = prev.next;
+    const b = a.next;
+    a.next = b.next;
+    b.next = a;
+    prev.next = b;
+    prev = a;
+  }
+
+  return dummy.next;
+}`,
+    tests: [
+      { args: [[1, 2, 3, 4]], expected: [2, 1, 4, 3] },
+      { args: [[]], expected: [] },
+      { args: [[1]], expected: [1] }
+    ]
+  },
+  {
+    id: "is-symmetric",
+    number: 101,
+    title: "对称二叉树",
+    difficulty: "easy",
+    chapter: "tree",
+    slug: "symmetric-tree",
+    fnName: "isSymmetric",
+    signature: "function isSymmetric(root)",
+    tags: ["二叉树", "递归"],
+    prompt: "判断二叉树是否轴对称。测试区用 LeetCode 层序数组表示树。",
+    concepts: ["成对递归", "镜像节点", "空节点匹配"],
+    approach: [
+      "根节点为空时对称。",
+      "递归比较两个节点：值相等，且左节点的左子树等于右节点的右子树。",
+      "同时比较左节点的右子树和右节点的左子树。"
+    ],
+    complexity: "时间 O(n)，递归栈空间 O(h)。",
+    harness: "tree",
+    starterCode: `function isSymmetric(root) {
+  // 可直接使用 TreeNode
+}`,
+    solutionCode: `function isSymmetric(root) {
+  function mirror(a, b) {
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    return a.val === b.val && mirror(a.left, b.right) && mirror(a.right, b.left);
+  }
+  return mirror(root, root);
+}`,
+    tests: [
+      { args: [[1, 2, 2, 3, 4, 4, 3]], expected: true },
+      { args: [[1, 2, 2, null, 3, null, 3]], expected: false }
+    ]
+  },
+  {
+    id: "path-sum",
+    number: 112,
+    title: "路径总和",
+    difficulty: "easy",
+    chapter: "tree",
+    slug: "path-sum",
+    fnName: "hasPathSum",
+    signature: "function hasPathSum(root, targetSum)",
+    tags: ["二叉树", "DFS"],
+    prompt: "判断树中是否存在从根节点到叶子节点的路径，使路径上节点值总和等于 targetSum。",
+    concepts: ["根到叶子", "剩余目标", "递归"],
+    approach: [
+      "空节点返回 false。",
+      "每向下一层，就把当前节点值从 targetSum 中扣掉。",
+      "到叶子节点时，判断剩余目标是否等于叶子值。"
+    ],
+    complexity: "时间 O(n)，递归栈空间 O(h)。",
+    harness: "tree",
+    starterCode: `function hasPathSum(root, targetSum) {
+  // 可直接使用 TreeNode
+}`,
+    solutionCode: `function hasPathSum(root, targetSum) {
+  if (!root) return false;
+  if (!root.left && !root.right) return root.val === targetSum;
+  return hasPathSum(root.left, targetSum - root.val) || hasPathSum(root.right, targetSum - root.val);
+}`,
+    tests: [
+      { args: [[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1], 22], expected: true },
+      { args: [[1, 2, 3], 5], expected: false },
+      { args: [[], 0], expected: false }
+    ]
+  },
+  {
+    id: "combination-sum",
+    number: 39,
+    title: "组合总和",
+    difficulty: "medium",
+    chapter: "backtracking",
+    slug: "combination-sum",
+    fnName: "combinationSum",
+    signature: "function combinationSum(candidates, target)",
+    tags: ["回溯", "组合", "剪枝"],
+    prompt: "找出 candidates 中所有可以使数字和为 target 的组合。每个数字可以被无限制重复选取。",
+    concepts: ["start", "剩余目标", "可重复选择"],
+    approach: [
+      "先排序，便于在剩余目标不足时剪枝。",
+      "path 记录当前组合，remain 记录还需要凑出的目标。",
+      "递归时传入 i 而不是 i + 1，因为当前数字可以重复使用。"
+    ],
+    complexity: "时间取决于答案规模，递归深度最多 target / min(candidates)。",
+    comparator: "matrixSetSortedRows",
+    starterCode: `function combinationSum(candidates, target) {
+  // 在这里实现
+}`,
+    solutionCode: `function combinationSum(candidates, target) {
+  candidates.sort((a, b) => a - b);
+  const ans = [];
+  const path = [];
+
+  function dfs(start, remain) {
+    if (remain === 0) {
+      ans.push([...path]);
+      return;
+    }
+    for (let i = start; i < candidates.length; i += 1) {
+      if (candidates[i] > remain) break;
+      path.push(candidates[i]);
+      dfs(i, remain - candidates[i]);
+      path.pop();
+    }
+  }
+
+  dfs(0, target);
+  return ans;
+}`,
+    tests: [
+      { args: [[2, 3, 6, 7], 7], expected: [[2, 2, 3], [7]] },
+      { args: [[2, 3, 5], 8], expected: [[2, 2, 2, 2], [2, 3, 3], [3, 5]] }
+    ]
+  },
+  {
+    id: "generate-parentheses",
+    number: 22,
+    title: "括号生成",
+    difficulty: "medium",
+    chapter: "backtracking",
+    slug: "generate-parentheses",
+    fnName: "generateParenthesis",
+    signature: "function generateParenthesis(n)",
+    tags: ["回溯", "括号", "剪枝"],
+    prompt: "生成所有由 n 对括号组成的有效括号组合。",
+    concepts: ["剩余左括号", "合法前缀", "剪枝"],
+    approach: [
+      "open 表示已经使用的左括号数量，close 表示已经使用的右括号数量。",
+      "只要 open < n，就可以继续放左括号。",
+      "只有 close < open 时才能放右括号，保证任意前缀都合法。"
+    ],
+    complexity: "答案规模为第 n 个 Catalan 数，空间 O(n) 不含答案。",
+    comparator: "arrayAsSet",
+    starterCode: `function generateParenthesis(n) {
+  // 在这里实现
+}`,
+    solutionCode: `function generateParenthesis(n) {
+  const ans = [];
+
+  function dfs(path, open, close) {
+    if (path.length === n * 2) {
+      ans.push(path);
+      return;
+    }
+    if (open < n) dfs(path + "(", open + 1, close);
+    if (close < open) dfs(path + ")", open, close + 1);
+  }
+
+  dfs("", 0, 0);
+  return ans;
+}`,
+    tests: [
+      { args: [3], expected: ["((()))", "(()())", "(())()", "()(())", "()()()"] },
+      { args: [1], expected: ["()"] }
+    ]
+  },
+  {
+    id: "max-profit-ii",
+    number: 122,
+    title: "买卖股票的最佳时机 II",
+    difficulty: "medium",
+    chapter: "greedy",
+    slug: "best-time-to-buy-and-sell-stock-ii",
+    fnName: "maxProfit",
+    signature: "function maxProfit(prices)",
+    tags: ["贪心", "数组", "股票"],
+    prompt: "给定每天股票价格，可以多次买卖但同一时间最多持有一股，返回最大利润。",
+    concepts: ["正收益累加", "上升段拆分", "局部最优"],
+    approach: [
+      "任何连续上涨区间的总收益等于每天正差值之和。",
+      "遍历相邻价格，只累加 prices[i] - prices[i - 1] 中为正的部分。",
+      "下跌和持平不操作。"
+    ],
+    complexity: "时间 O(n)，空间 O(1)。",
+    starterCode: `function maxProfit(prices) {
+  // 在这里实现
+}`,
+    solutionCode: `function maxProfit(prices) {
+  let profit = 0;
+  for (let i = 1; i < prices.length; i += 1) {
+    if (prices[i] > prices[i - 1]) profit += prices[i] - prices[i - 1];
+  }
+  return profit;
+}`,
+    tests: [
+      { args: [[7, 1, 5, 3, 6, 4]], expected: 7 },
+      { args: [[1, 2, 3, 4, 5]], expected: 4 },
+      { args: [[7, 6, 4, 3, 1]], expected: 0 }
+    ]
+  },
+  {
+    id: "erase-overlap-intervals",
+    number: 435,
+    title: "无重叠区间",
+    difficulty: "medium",
+    chapter: "greedy",
+    slug: "non-overlapping-intervals",
+    fnName: "eraseOverlapIntervals",
+    signature: "function eraseOverlapIntervals(intervals)",
+    tags: ["贪心", "区间", "排序"],
+    prompt: "返回需要移除的最小区间数量，使剩余区间互不重叠。",
+    concepts: ["按右端点排序", "保留最多区间", "交换论证"],
+    approach: [
+      "按右端点升序排序，优先保留结束更早的区间。",
+      "遍历区间，若当前左端点大于等于上一个保留区间右端点，则可以保留。",
+      "答案等于总区间数减去最多可保留区间数。"
+    ],
+    complexity: "时间 O(n log n)，空间取决于排序实现。",
+    starterCode: `function eraseOverlapIntervals(intervals) {
+  // 在这里实现
+}`,
+    solutionCode: `function eraseOverlapIntervals(intervals) {
+  if (intervals.length === 0) return 0;
+  intervals.sort((a, b) => a[1] - b[1]);
+  let keep = 1;
+  let end = intervals[0][1];
+
+  for (let i = 1; i < intervals.length; i += 1) {
+    if (intervals[i][0] >= end) {
+      keep += 1;
+      end = intervals[i][1];
+    }
+  }
+
+  return intervals.length - keep;
+}`,
+    tests: [
+      { args: [[[1, 2], [2, 3], [3, 4], [1, 3]]], expected: 1 },
+      { args: [[[1, 2], [1, 2], [1, 2]]], expected: 2 },
+      { args: [[[1, 2], [2, 3]]], expected: 0 }
+    ]
+  },
+  {
+    id: "rob",
+    number: 198,
+    title: "打家劫舍",
+    difficulty: "medium",
+    chapter: "dp",
+    slug: "house-robber",
+    fnName: "rob",
+    signature: "function rob(nums)",
+    tags: ["动态规划", "线性 DP"],
+    prompt: "不能偷相邻房屋，返回能偷到的最高金额。",
+    concepts: ["选或不选", "滚动变量", "相邻限制"],
+    approach: [
+      "对每间房有两种选择：不偷它，答案继承前一间；偷它，金额为前两间最优加当前值。",
+      "状态转移为 dp[i] = max(dp[i - 1], dp[i - 2] + nums[i])。",
+      "只依赖前两项，用两个变量滚动即可。"
+    ],
+    complexity: "时间 O(n)，空间 O(1)。",
+    starterCode: `function rob(nums) {
+  // 在这里实现
+}`,
+    solutionCode: `function rob(nums) {
+  let prev2 = 0;
+  let prev1 = 0;
+  for (const money of nums) {
+    const curr = Math.max(prev1, prev2 + money);
+    prev2 = prev1;
+    prev1 = curr;
+  }
+  return prev1;
+}`,
+    tests: [
+      { args: [[1, 2, 3, 1]], expected: 4 },
+      { args: [[2, 7, 9, 3, 1]], expected: 12 },
+      { args: [[2, 1, 1, 2]], expected: 4 }
+    ]
+  },
+  {
+    id: "unique-paths",
+    number: 62,
+    title: "不同路径",
+    difficulty: "medium",
+    chapter: "dp",
+    slug: "unique-paths",
+    fnName: "uniquePaths",
+    signature: "function uniquePaths(m, n)",
+    tags: ["动态规划", "二维路径"],
+    prompt: "机器人每次只能向右或向下移动，返回从左上角到右下角的不同路径数。",
+    concepts: ["网格 DP", "状态压缩", "左上来源"],
+    approach: [
+      "dp[c] 表示当前行到达第 c 列的路径数。",
+      "第一行和第一列只有一种路径，初始化为 1。",
+      "当前位置路径数来自上方和左方，压缩后一维转移为 dp[c] += dp[c - 1]。"
+    ],
+    complexity: "时间 O(mn)，空间 O(n)。",
+    starterCode: `function uniquePaths(m, n) {
+  // 在这里实现
+}`,
+    solutionCode: `function uniquePaths(m, n) {
+  const dp = Array(n).fill(1);
+  for (let r = 1; r < m; r += 1) {
+    for (let c = 1; c < n; c += 1) {
+      dp[c] += dp[c - 1];
+    }
+  }
+  return dp[n - 1];
+}`,
+    tests: [
+      { args: [3, 7], expected: 28 },
+      { args: [3, 2], expected: 3 },
+      { args: [1, 10], expected: 1 }
+    ]
+  },
+  {
+    id: "word-break",
+    number: 139,
+    title: "单词拆分",
+    difficulty: "medium",
+    chapter: "dp",
+    slug: "word-break",
+    fnName: "wordBreak",
+    signature: "function wordBreak(s, wordDict)",
+    tags: ["动态规划", "字符串", "背包"],
+    prompt: "判断 s 是否可以由字典中的单词拼接而成。字典中的单词可以重复使用。",
+    concepts: ["前缀状态", "切分点", "Set 查询"],
+    approach: [
+      "dp[i] 表示 s 的前 i 个字符是否可以被拆分。",
+      "枚举切分点 j，只要 dp[j] 为真且 s.slice(j, i) 在字典中，dp[i] 就为真。",
+      "最终返回 dp[s.length]。"
+    ],
+    complexity: "时间 O(n^2 * k)，k 为切片成本；空间 O(n)。",
+    starterCode: `function wordBreak(s, wordDict) {
+  // 在这里实现
+}`,
+    solutionCode: `function wordBreak(s, wordDict) {
+  const words = new Set(wordDict);
+  const dp = Array(s.length + 1).fill(false);
+  dp[0] = true;
+
+  for (let i = 1; i <= s.length; i += 1) {
+    for (let j = 0; j < i; j += 1) {
+      if (dp[j] && words.has(s.slice(j, i))) {
+        dp[i] = true;
+        break;
+      }
+    }
+  }
+
+  return dp[s.length];
+}`,
+    tests: [
+      { args: ["leetcode", ["leet", "code"]], expected: true },
+      { args: ["applepenapple", ["apple", "pen"]], expected: true },
+      { args: ["catsandog", ["cats", "dog", "sand", "and", "cat"]], expected: false }
+    ]
+  },
+  {
+    id: "flood-fill",
+    number: 733,
+    title: "图像渲染",
+    difficulty: "easy",
+    chapter: "graph",
+    slug: "flood-fill",
+    fnName: "floodFill",
+    signature: "function floodFill(image, sr, sc, color)",
+    tags: ["图", "DFS", "网格"],
+    prompt: "从 image[sr][sc] 开始，把所有四方向连通且颜色相同的像素改成 color。",
+    concepts: ["网格 DFS", "原色记录", "提前返回"],
+    approach: [
+      "记录起点原始颜色 oldColor；如果 oldColor 已经等于 color，直接返回。",
+      "DFS 只进入边界内且颜色等于 oldColor 的格子。",
+      "进入格子后先改色，再扩展四个方向。"
+    ],
+    complexity: "时间 O(mn)，空间 O(mn) 最坏递归栈。",
+    starterCode: `function floodFill(image, sr, sc, color) {
+  // 在这里实现
+}`,
+    solutionCode: `function floodFill(image, sr, sc, color) {
+  const oldColor = image[sr][sc];
+  if (oldColor === color) return image;
+  const rows = image.length;
+  const cols = image[0].length;
+
+  function dfs(r, c) {
+    if (r < 0 || r >= rows || c < 0 || c >= cols || image[r][c] !== oldColor) return;
+    image[r][c] = color;
+    dfs(r + 1, c);
+    dfs(r - 1, c);
+    dfs(r, c + 1);
+    dfs(r, c - 1);
+  }
+
+  dfs(sr, sc);
+  return image;
+}`,
+    tests: [
+      { args: [[[1, 1, 1], [1, 1, 0], [1, 0, 1]], 1, 1, 2], expected: [[2, 2, 2], [2, 2, 0], [2, 0, 1]] },
+      { args: [[[0, 0, 0], [0, 0, 0]], 0, 0, 0], expected: [[0, 0, 0], [0, 0, 0]] }
+    ]
+  },
+  {
+    id: "oranges-rotting",
+    number: 994,
+    title: "腐烂的橘子",
+    difficulty: "medium",
+    chapter: "graph",
+    slug: "rotting-oranges",
+    fnName: "orangesRotting",
+    signature: "function orangesRotting(grid)",
+    tags: ["图", "BFS", "多源扩散"],
+    prompt: "每分钟腐烂橘子会让四方向相邻的新鲜橘子腐烂，返回全部腐烂所需最少分钟数；无法全部腐烂返回 -1。",
+    concepts: ["多源 BFS", "层序时间", "新鲜计数"],
+    approach: [
+      "先统计新鲜橘子数量，并把所有腐烂橘子作为 BFS 起点入队。",
+      "每轮扩散一层，代表一分钟。",
+      "每腐烂一个新鲜橘子就减少 fresh，最终 fresh 为 0 时返回分钟数。"
+    ],
+    complexity: "时间 O(mn)，空间 O(mn)。",
+    starterCode: `function orangesRotting(grid) {
+  // 在这里实现
+}`,
+    solutionCode: `function orangesRotting(grid) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const queue = [];
+  let fresh = 0;
+
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      if (grid[r][c] === 2) queue.push([r, c]);
+      if (grid[r][c] === 1) fresh += 1;
+    }
+  }
+
+  let minutes = 0;
+  let head = 0;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  while (head < queue.length && fresh > 0) {
+    const size = queue.length - head;
+    for (let i = 0; i < size; i += 1) {
+      const [r, c] = queue[head++];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || grid[nr][nc] !== 1) continue;
+        grid[nr][nc] = 2;
+        fresh -= 1;
+        queue.push([nr, nc]);
+      }
+    }
+    minutes += 1;
+  }
+
+  return fresh === 0 ? minutes : -1;
+}`,
+    tests: [
+      { args: [[[2, 1, 1], [1, 1, 0], [0, 1, 1]]], expected: 4 },
+      { args: [[[2, 1, 1], [0, 1, 1], [1, 0, 1]]], expected: -1 },
+      { args: [[[0, 2]]], expected: 0 }
+    ]
+  },
+  {
+    id: "top-k-frequent",
+    number: 347,
+    title: "前 K 个高频元素",
+    difficulty: "medium",
+    chapter: "heap",
+    slug: "top-k-frequent-elements",
+    fnName: "topKFrequent",
+    signature: "function topKFrequent(nums, k)",
+    tags: ["Top K", "哈希表", "排序"],
+    prompt: "返回 nums 中出现频率最高的 k 个元素。答案顺序不限。",
+    concepts: ["频次 Map", "Top K", "排序或堆"],
+    approach: [
+      "先用 Map 统计每个数字出现频次。",
+      "把不同数字按频次降序排序。",
+      "取前 k 个数字返回；面试进阶可改成大小为 k 的小根堆。"
+    ],
+    complexity: "排序实现时间 O(n log n)，空间 O(n)。堆优化可到 O(n log k)。",
+    comparator: "arrayAsSet",
+    starterCode: `function topKFrequent(nums, k) {
+  // 在这里实现
+}`,
+    solutionCode: `function topKFrequent(nums, k) {
+  const count = new Map();
+  for (const num of nums) count.set(num, (count.get(num) || 0) + 1);
+  return [...count.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, k)
+    .map(([num]) => num);
+}`,
+    tests: [
+      { args: [[1, 1, 1, 2, 2, 3], 2], expected: [1, 2] },
+      { args: [[1], 1], expected: [1] }
+    ]
   }
 ];
 
@@ -1616,6 +2827,7 @@ function renderProblemDetail(problem, chapter) {
 }
 
 function renderTeaching(chapter) {
+  const deepDive = chapterDeepDives[chapter.id];
   return `
     <section class="detail-inner">
       <div class="content-block">
@@ -1630,6 +2842,24 @@ function renderTeaching(chapter) {
         <h4>做题步骤</h4>
         ${renderList(chapter.teaching.steps)}
       </div>
+      ${
+        deepDive
+          ? `
+            <div class="content-block">
+              <h4>如何识别题型</h4>
+              ${renderList(deepDive.diagnosis)}
+            </div>
+            <div class="content-block">
+              <h4>为什么这样解</h4>
+              ${renderList(deepDive.derivation)}
+            </div>
+            <div class="content-block">
+              <h4>模板变体</h4>
+              ${renderList(deepDive.variants)}
+            </div>
+          `
+          : ""
+      }
       <div class="content-block">
         <h4>模板</h4>
         <pre class="code-reference"><code>${escapeHtml(chapter.teaching.template)}</code></pre>
@@ -1638,6 +2868,16 @@ function renderTeaching(chapter) {
         <h4>面试易错点</h4>
         ${renderList(chapter.teaching.mistakes)}
       </div>
+      ${
+        deepDive
+          ? `
+            <div class="content-block">
+              <h4>复盘问题</h4>
+              ${renderList(deepDive.review)}
+            </div>
+          `
+          : ""
+      }
     </section>
   `;
 }
@@ -1948,10 +3188,10 @@ function runnerSource() {
 
     function runHarness(fn, harness, args) {
       if (harness === "linkedList") {
-        return listToArray(fn(arrayToList(args[0])));
+        return listToArray(fn(arrayToList(args[0]), ...args.slice(1)));
       }
       if (harness === "tree") {
-        return fn(buildTree(args[0]));
+        return fn(buildTree(args[0]), ...args.slice(1));
       }
       return fn(...args);
     }
