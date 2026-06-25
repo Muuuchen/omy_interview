@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runCppProblem } from "./cpp-runner.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
@@ -23,6 +24,17 @@ const types = new Map([
   [".ico", "image/x-icon"]
 ]);
 
+async function readJsonBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 1024 * 1024) throw new Error("Request body too large");
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+}
+
 function safeResolve(urlPath) {
   const decoded = decodeURIComponent(urlPath.split("?")[0]);
   const clean = decoded === "/" ? "/index.html" : decoded;
@@ -32,6 +44,14 @@ function safeResolve(urlPath) {
 
 const server = createServer(async (req, res) => {
   try {
+    if (req.method === "POST" && req.url === "/api/run-cpp") {
+      const payload = await readJsonBody(req);
+      const result = await runCppProblem(payload);
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(result));
+      return;
+    }
+
     const target = safeResolve(req.url || "/");
     if (!target) {
       res.writeHead(403);

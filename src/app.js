@@ -1,3 +1,5 @@
+import { cppBank } from "./cpp-bank.js";
+
 const STORAGE_PREFIX = "leetcode-interview-lab";
 
 const chapters = [
@@ -80,7 +82,7 @@ for (let i = 0; i < nums.length; i += 1) {
     teaching: {
       model: "字符串题先确认单位：字符、单词、模式串还是编码后的状态。单位确定后，通常就是窗口、栈或双指针。",
       steps: [
-        "明确是否允许额外空间；JavaScript 字符串不可变，通常转数组或直接构造结果。",
+        "明确是否允许额外空间；C++ 中 string 可修改，但很多题直接构造新结果更清晰。",
         "窗口题维护字符最后出现位置或频次，而不是反复截取字符串。",
         "单词题先 trim，再按连续空格切分，避免手写空格状态机出错。",
         "匹配题关注状态转移，不要在主循环里做大段回溯。"
@@ -316,7 +318,7 @@ while (queue.length) {
     goal: "用堆或快速选择解决第 K 大、前 K 高频、数据流中位数这类候选集问题。",
     signal: "看到 Top K、实时最大/最小、合并有序流，考虑堆；只求第 K 个也可考虑快速选择。",
     teaching: {
-      model: "堆维护的是“当前最值得被取出的候选”。JavaScript 没有内置堆，面试中可以手写小根堆，或在静态数组上用快速选择。",
+      model: "堆维护的是“当前最值得被取出的候选”。C++ 有 priority_queue，面试中要能说清大根堆、小根堆和比较器。",
       steps: [
         "如果只要第 K 大，快速选择平均 O(n) 更轻。",
         "如果要持续维护 Top K，用大小为 K 的小根堆。",
@@ -570,7 +572,7 @@ const chapterDeepDives = {
     diagnosis: [
       "Top K 题先问数据是静态一次性处理，还是动态流式进入。静态可快速选择，动态更适合堆。",
       "求第 K 大时，不必完整排序；求前 K 个集合时，维护大小为 K 的小根堆通常更稳。",
-      "JavaScript 没内置堆，面试要么手写堆，要么解释快速选择的平均复杂度。"
+      "C++ 的 priority_queue 默认是大根堆，小根堆需要 greater 或自定义比较器。"
     ],
     derivation: [
       "快速选择每轮 partition 后，pivot 左边都不大于它，右边都不小于它，因此只需进入目标下标所在半区。",
@@ -2590,6 +2592,11 @@ const problems = [
   }
 ];
 
+for (const problem of problems) {
+  const cpp = cppBank[problem.id];
+  if (cpp) Object.assign(problem, cpp, { language: "cpp" });
+}
+
 const problemMap = new Map(problems.map((problem) => [problem.id, problem]));
 const chapterMap = new Map(chapters.map((chapter) => [chapter.id, chapter]));
 
@@ -2608,8 +2615,6 @@ if (!chapterMap.has(state.chapterId)) state.chapterId = initialChapter.id;
 if (!problemMap.has(state.problemId)) state.problemId = initialProblem.id;
 
 const app = document.querySelector("#app");
-let activeWorker = null;
-let activeWorkerUrl = null;
 
 function escapeHtml(value) {
   return String(value)
@@ -2889,7 +2894,7 @@ function formatValue(value) {
 function renderTests(problem, run) {
   if (run?.status === "running") {
     return `
-      <div class="result-summary">运行中<span>Web Worker</span></div>
+      <div class="result-summary">运行中<span>g++</span></div>
       <div class="tests">${renderStaticCases(problem)}</div>
     `;
   }
@@ -2968,7 +2973,7 @@ function renderIde(problem) {
     <aside class="ide" aria-label="代码编辑器">
       <div class="ide-header">
         <div class="ide-title">
-          <strong>JavaScript IDE</strong>
+          <strong>C++ IDE</strong>
           <span class="badge ${problem.difficulty}">${difficultyLabel(problem.difficulty)}</span>
         </div>
         <div class="signature">${escapeHtml(problem.signature)}</div>
@@ -3246,68 +3251,44 @@ function runnerSource() {
   `;
 }
 
-function terminateWorker() {
-  if (activeWorker) {
-    activeWorker.terminate();
-    activeWorker = null;
-  }
-  if (activeWorkerUrl) {
-    URL.revokeObjectURL(activeWorkerUrl);
-    activeWorkerUrl = null;
-  }
-}
-
-function runCurrentProblem() {
+async function runCurrentProblem() {
   const problem = currentProblem();
   const editor = document.querySelector("#editor");
   const code = editor?.value || getCode(problem);
   saveCode(problem.id, code);
 
-  terminateWorker();
   state.run = { problemId: problem.id, status: "running" };
   render();
 
-  const blob = new Blob([runnerSource()], { type: "text/javascript" });
-  activeWorkerUrl = URL.createObjectURL(blob);
-  activeWorker = new Worker(activeWorkerUrl);
   const started = performance.now();
-
-  const timeout = setTimeout(() => {
-    terminateWorker();
-    state.run = {
-      problemId: problem.id,
-      status: "timeout",
-      elapsed: Math.round(performance.now() - started)
-    };
-    render();
-  }, 2200);
-
-  activeWorker.onmessage = (event) => {
-    clearTimeout(timeout);
-    terminateWorker();
-    state.run = { problemId: problem.id, ...event.data };
-    render();
-  };
-
-  activeWorker.onerror = (event) => {
-    clearTimeout(timeout);
-    terminateWorker();
+  try {
+    const response = await fetch("/api/run-cpp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code,
+        problem: {
+          id: problem.id,
+          fnName: problem.fnName,
+          returnType: problem.returnType,
+          params: problem.params,
+          outputArg: problem.outputArg,
+          comparator: problem.comparator || "sameValue",
+          tests: problem.tests
+        }
+      })
+    });
+    const result = await response.json();
+    state.run = { problemId: problem.id, ...result };
+  } catch (error) {
     state.run = {
       problemId: problem.id,
       status: "error",
       elapsed: Math.round(performance.now() - started),
-      message: event.message || "Worker 执行失败"
+      message: error && error.message ? error.message : "C++ 运行服务不可用"
     };
-    render();
-  };
-
-  activeWorker.postMessage({
-    code,
-    fnName: problem.fnName,
-    harness: problem.harness || "normal",
-    comparator: problem.comparator || "sameValue",
-    tests: problem.tests
-  });
+  }
+  render();
 }
 
 app.addEventListener("click", async (event) => {
